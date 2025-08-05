@@ -1,0 +1,93 @@
+{{define "home-content"}}
+<div class="hero-section">
+    <h1>飞书会议下载器</h1>
+    <p class="hero-subtitle">自动下载飞书会议录制视频和纪要文件</p>
+
+    {{if not .Config.IsConfigured}}
+    <div class="alert alert-warning">
+        <strong>提示:</strong> 请先配置飞书应用信息才能使用下载功能。
+        <a href="/config" class="btn btn-primary">立即配置</a>
+    </div>
+    {{else if not .Config.IsUserAuthorized}}
+    <div class="alert alert-info">
+        <strong>授权提示:</strong> 请先进行用户授权以访问您的飞书日历。
+        <a href="/auth" class="btn btn-primary">立即授权</a>
+    </div>
+    {{else}}
+    <div class="alert alert-success">
+        <strong>状态:</strong> 已完成配置和授权，可以正常使用所有功能。
+        <button onclick="logout()" class="btn btn-outline">退出授权</button>
+    </div>
+    {{end}}
+
+    <div class="feature-cards">
+        <div class="card">
+            <h3>⚙️ 配置管理</h3>
+            <p>设置飞书应用的AppID和Secret，配置下载路径和自动下载选项。</p>
+            <a href="/config" class="btn btn-primary">配置应用</a>
+        </div>
+
+        <div class="card">
+            <h3>📅 会议列表</h3>
+            <p>查看指定日期的会议列表，选择需要下载的会议录制文件。</p>
+            <a href="/meetings" class="btn btn-secondary">查看会议</a>
+        </div>
+
+        <div class="card">
+            <h3>📥 下载任务</h3>
+            <p>查看下载任务的进度和状态，管理已下载的文件。</p>
+            <a href="/tasks" class="btn btn-outline">查看任务</a>
+        </div>
+    </div>
+
+    <div class="stats">
+        <div class="stat-item">
+            <h4>{{if .Config.IsConfigured}}✅{{else}}❌{{end}}</h4>
+            <p>配置状态</p>
+        </div>
+        <div class="stat-item">
+            <h4>4</h4>
+            <p>功能模块</p>
+        </div>
+        <div class="stat-item">
+            <h4>Go + Echo</h4>
+            <p>技术栈</p>
+        </div>
+    </div>
+
+    <div class="usage-guide">
+        <h2>使用指南</h2>
+        <ol class="guide-steps">
+            <li>在<strong>配置管理</strong>页面设置飞书应用的AppID和Secret</li>
+            <li>在<strong>会议列表</strong>页面选择日期查看会议</li>
+            <li>点击下载按钮开始下载会议录制文件</li>
+            <li>在<strong>下载任务</strong>页面查看下载进度</li>
+        </ol>
+    </div>
+</div>
+
+<script>
+function logout() {
+    if (confirm('确定要退出授权吗？退出后需要重新授权才能使用日历功能。')) {
+        fetch('/auth/logout', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('已退出授权');
+                location.reload();
+            } else {
+                alert('退出授权失败: ' + data.error);
+            }
+        })
+        .catch(error => {
+            alert('请求失败: ' + error);
+        });
+    }
+}
+</script>
+{{end}}

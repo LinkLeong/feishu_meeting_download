@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.Title}} - 飞书会议下载器</title>
+    
+    <!-- 图标引用 -->
+    <link rel="icon" type="image/svg+xml" href="/static/icons/favicon.svg">
+    <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.svg">
+    <link rel="icon" type="image/svg+xml" sizes="192x192" href="/static/icons/icon-192.svg">
+    <link rel="icon" type="image/svg+xml" sizes="512x512" href="/static/icons/icon-512.svg">
+    
+    <!-- PWA 清单文件 -->
+    <link rel="manifest" href="/static/manifest.json">
+    
+    <!-- 主题颜色 -->
+    <meta name="theme-color" content="#0066FF">
+    <meta name="msapplication-TileColor" content="#0066FF">
+    
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <h1 class="nav-logo">飞书会议下载器</h1>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="/" class="nav-link {{if eq .CurrentPage "home"}}active{{end}}">首页</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/config" class="nav-link {{if eq .CurrentPage "config"}}active{{end}}">配置</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/meetings" class="nav-link {{if eq .CurrentPage "meetings"}}active{{end}}">会议列表</a>
+                </li>
+                <li class="nav-item">
+                    <a href="/tasks" class="nav-link {{if eq .CurrentPage "tasks"}}active{{end}}">下载任务</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        {{if .Error}}
+        <div class="alert alert-error">
+            <strong>错误:</strong> {{.Error}}
+        </div>
+        {{end}}
+
+        {{if .Success}}
+        <div class="alert alert-success">
+            <strong>成功:</strong> {{.Success}}
+        </div>
+        {{end}}
+
+        {{if eq .CurrentPage "home"}}
+            {{template "home-content" .}}
+        {{else if eq .CurrentPage "config"}}
+            {{template "config-content" .}}
+        {{else if eq .CurrentPage "meetings"}}
+            {{template "meetings-content" .}}
+        {{else if eq .CurrentPage "tasks"}}
+            {{template "tasks-content" .}}
+        {{else}}
+            {{template "home-content" .}}
+        {{end}}
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2025 飞书会议下载器. All rights reserved.</p>
+    </footer>
+</body>
+</html>

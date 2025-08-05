@@ -1,0 +1,54 @@
+# 下载文件目录
+downloads/
+
+# 配置文件（包含敏感信息）
+data/config.json
+
+# 编译后的二进制文件
+zima-echo-app
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Go 相关
+*.test
+*.out
+
+# 依赖目录
+vendor/
+
+# IDE 文件
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 日志文件
+*.log
+
+# 临时文件
+*.tmp
+*.temp
+
+# 环境变量文件
+.env
+.env.local
+.env.production
+
+# 备份文件
+*.bak
+*.backup
+
+# 测试覆盖率文件
+coverage.txt
+coverage.html
+
+# 其他
+.vercel/
+.kiro/

@@ -1,0 +1,272 @@
+{{define "config-content"}}
+<div class="page-header">
+    <h1>配置管理</h1>
+    <p>设置飞书应用信息和下载配置</p>
+</div>
+
+<div class="config-section">
+    <form method="POST" action="/config" class="config-form">
+        <div class="form-section">
+            <h3>飞书应用配置</h3>
+            <div class="form-group">
+                <label for="app_id">App ID:</label>
+                <input type="text" id="app_id" name="app_id" value="{{.Config.Feishu.AppID}}"
+                       placeholder="请输入飞书应用的App ID" required>
+                <small>在飞书开放平台获取应用的App ID</small>
+            </div>
+
+            <div class="form-group">
+                <label for="app_secret">App Secret:</label>
+                <input type="password" id="app_secret" name="app_secret" value="{{.Config.Feishu.AppSecret}}"
+                       placeholder="请输入飞书应用的App Secret" required>
+                <small>在飞书开放平台获取应用的App Secret</small>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h3>下载配置</h3>
+            <div class="form-group">
+                <label for="download_path">下载路径:</label>
+                <input type="text" id="download_path" name="download_path"
+                       value="{{.Config.Download.DownloadPath}}"
+                       placeholder="./downloads">
+                <small>会议文件的下载保存路径</small>
+            </div>
+
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="auto_download"
+                           {{if .Config.Download.AutoDownload}}checked{{end}}>
+                    启用自动下载
+                </label>
+                <small>开启后将根据设定的时间间隔自动下载会议文件</small>
+            </div>
+
+            <div class="form-group">
+                <label for="interval">下载间隔:</label>
+                <select id="interval" name="interval">
+                    <option value="daily" {{if eq .Config.Download.DownloadInterval "daily"}}selected{{end}}>每日</option>
+                    <option value="weekly" {{if eq .Config.Download.DownloadInterval "weekly"}}selected{{end}}>每周</option>
+                </select>
+                <small>自动下载的时间间隔</small>
+            </div>
+        </div>
+
+        <div class="form-section">
+            <h3>通知配置</h3>
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="enable_notification"
+                           {{if .Config.Notification.EnableNotification}}checked{{end}}>
+                    启用飞书机器人通知
+                </label>
+                <small>开启后将在下载完成或失败时发送飞书机器人消息</small>
+            </div>
+
+            <div class="form-group">
+                <label for="webhook_url">Webhook URL:</label>
+                <input type="url" id="webhook_url" name="webhook_url"
+                       value="{{.Config.Notification.WebhookURL}}"
+                       placeholder="https://open.feishu.cn/open-apis/bot/v2/hook/your-webhook-url">
+                <small>飞书机器人的Webhook地址，在飞书群中添加机器人后获取</small>
+            </div>
+
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="notify_on_success"
+                           {{if .Config.Notification.NotifyOnSuccess}}checked{{end}}>
+                    下载成功时通知
+                </label>
+            </div>
+
+            <div class="form-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="notify_on_failure"
+                           {{if .Config.Notification.NotifyOnFailure}}checked{{end}}>
+                    下载失败时通知
+                </label>
+            </div>
+
+            <div class="form-group">
+                <button type="button" class="btn btn-outline" onclick="testNotification()">测试通知</button>
+                <small>发送一条测试消息验证机器人配置</small>
+            </div>
+        </div>
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">保存配置</button>
+            <button type="button" class="btn btn-secondary" onclick="testConnection()">测试连接</button>
+        </div>
+
+        <div class="calendar-selection" id="calendarSelection" style="display: none;">
+            <h3>选择日历</h3>
+            <div id="calendarList" class="calendar-list">
+                <!-- 日历列表将通过JavaScript动态加载 -->
+            </div>
+        </div>
+    </form>
+
+    <div class="config-status">
+        <h3>配置状态</h3>
+        <div class="status-grid">
+            <div class="status-item">
+                <span class="status-label">飞书配置:</span>
+                <span class="status-value {{if .Config.IsConfigured}}success{{else}}error{{end}}">
+                    {{if .Config.IsConfigured}}已配置{{else}}未配置{{end}}
+                </span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">下载路径:</span>
+                <span class="status-value">{{.Config.Download.DownloadPath}}</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">自动下载:</span>
+                <span class="status-value">{{if .Config.Download.AutoDownload}}已启用{{else}}已禁用{{end}}</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">选择的日历:</span>
+                <span class="status-value">{{if .Config.Feishu.CalendarID}}{{.Config.Feishu.CalendarID}}{{else}}未选择{{end}}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function testConnection() {
+    const appId = document.getElementById('app_id').value;
+    const appSecret = document.getElementById('app_secret').value;
+
+    if (!appId || !appSecret) {
+        alert('请先填写App ID和App Secret');
+        return;
+    }
+
+    // 显示加载状态
+    const button = event.target;
+    const originalText = button.textContent;
+    button.textContent = '测试中...';
+    button.disabled = true;
+
+    // 发送测试请求
+    fetch('/test-connection', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `app_id=${encodeURIComponent(appId)}&app_secret=${encodeURIComponent(appSecret)}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        console.log('测试连接响应:', data); // 调试信息
+        if (data.success) {
+            // 显示日历选择
+            console.log('日历数据:', data.calendars); // 调试信息
+            showCalendarSelection(data.calendars);
+            // 在日历选择显示后再提示成功
+            if (data.calendars && data.calendars.length > 0) {
+                alert('连接测试成功！请选择要使用的日历。');
+            } else {
+                alert('连接测试成功！但没有找到可用的日历。');
+            }
+        } else {
+            alert('连接测试失败: ' + data.error);
+        }
+    })
+    .catch(error => {
+        alert('测试请求失败: ' + error);
+    })
+    .finally(() => {
+        // 恢复按钮状态
+        button.textContent = originalText;
+        button.disabled = false;
+    });
+}
+
+function showCalendarSelection(calendars) {
+    console.log('showCalendarSelection 被调用，日历数据:', calendars); // 调试信息
+    const calendarSelection = document.getElementById('calendarSelection');
+    const calendarList = document.getElementById('calendarList');
+
+    console.log('DOM 元素:', { calendarSelection, calendarList }); // 调试信息
+
+    if (!calendars || calendars.length === 0) {
+        console.log('没有日历数据或日历数组为空'); // 调试信息
+        calendarList.innerHTML = '<p>没有找到可用的日历</p>';
+        calendarSelection.style.display = 'block';
+        return;
+    }
+
+    let html = '<div class="calendar-grid">';
+    calendars.forEach(calendar => {
+        html += `
+            <div class="calendar-item" onclick="selectCalendar('${calendar.calendar_id}', '${calendar.summary}')">
+                <h4>${calendar.summary}</h4>
+                <p>${calendar.description || '无描述'}</p>
+                <span class="calendar-id">ID: ${calendar.calendar_id}</span>
+            </div>
+        `;
+    });
+    html += '</div>';
+
+    calendarList.innerHTML = html;
+    calendarSelection.style.display = 'block';
+}
+
+function selectCalendar(calendarId, calendarName) {
+    if (confirm(`确定要选择日历 "${calendarName}" 吗？`)) {
+        fetch('/select-calendar', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: `calendar_id=${encodeURIComponent(calendarId)}`
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('日历选择成功！');
+                location.reload(); // 刷新页面以显示更新的状态
+            } else {
+                alert('日历选择失败: ' + data.error);
+            }
+        })
+        .catch(error => {
+            alert('请求失败: ' + error);
+        });
+    }
+}
+
+function testNotification() {
+    const enableNotification = document.querySelector('input[name="enable_notification"]').checked;
+    const webhookUrl = document.getElementById('webhook_url').value;
+
+    if (!enableNotification) {
+        alert('请先启用通知功能');
+        return;
+    }
+
+    if (!webhookUrl) {
+        alert('请先填写Webhook URL');
+        return;
+    }
+
+    fetch('/api/test-notification', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('测试通知发送成功！请检查飞书群消息。');
+        } else {
+            alert('测试通知发送失败: ' + data.error);
+        }
+    })
+    .catch(error => {
+        alert('请求失败: ' + error);
+    });
+}
+</script>
+{{end}}

@@ -1,0 +1,1072 @@
+{{define "meetings-content"}}
+<style>
+.list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.selection-controls {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.checkbox-container {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-size: 14px;
+    gap: 8px;
+}
+
+.checkbox-container input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}
+
+.meeting-title-section {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+}
+
+.meeting-title-section h4 {
+    margin: 0;
+    flex: 1;
+}
+
+.meeting-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+}
+
+.btn-success {
+    background-color: #28a745;
+    color: white;
+    border: 1px solid #28a745;
+}
+
+.btn-success:hover {
+    background-color: #218838;
+    border-color: #1e7e34;
+}
+
+.batch-actions {
+    margin-top: 30px;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+.batch-buttons {
+    display: flex;
+    gap: 15px;
+    margin-top: 15px;
+}
+
+#downloadStatus {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #4CAF50;
+    color: white;
+    padding: 15px 20px;
+    border-radius: 5px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    z-index: 1000;
+    max-width: 300px;
+    display: none;
+}
+
+.loading-spinner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+}
+
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #3498db;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.permission-status {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: bold;
+    margin-left: 10px;
+}
+
+.permission-status.has-permission {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.permission-status.no-permission {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+
+.permission-status.checking {
+    background-color: #fff3cd;
+    color: #856404;
+}
+
+.meeting-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    border: 1px solid #e5e7eb;
+}
+
+.meeting-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+
+.meeting-card.downloaded {
+    background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+    border-color: #0ea5e9;
+}
+
+.download-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    margin-left: 8px;
+}
+
+.download-status.downloaded {
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #bbf7d0;
+}
+
+.download-status.not-downloaded {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fde68a;
+}
+
+.downloaded-files {
+    margin-top: 8px;
+    padding: 8px;
+    background: #f8fafc;
+    border-radius: 6px;
+    border-left: 3px solid #0ea5e9;
+}
+
+.file-info {
+    font-size: 12px;
+    color: #64748b;
+    margin: 2px 0;
+}
+
+.meeting-title-section {
+    display: flex;
+    align-items: center;
+    flex: 1;
+}
+
+.meeting-title-section h4 {
+    margin: 0;
+    flex: 1;
+}
+
+.meeting-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 15px;
+}
+
+.meeting-no {
+    font-size: 12px;
+    color: #6b7280;
+    background: #f3f4f6;
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+
+.meeting-info {
+    margin-bottom: 15px;
+}
+
+.info-item {
+    display: flex;
+    margin-bottom: 8px;
+}
+
+.info-item .label {
+    font-weight: 500;
+    color: #374151;
+    min-width: 80px;
+    margin-right: 10px;
+}
+
+.info-item .value {
+    color: #6b7280;
+    flex: 1;
+}
+
+.meeting-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.meetings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+}
+
+.list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #e5e7eb;
+}
+
+.selection-controls {
+    display: flex;
+    align-items: center;
+}
+</style>
+
+<div class="page-header">
+    <h1>会议列表</h1>
+    <p>查看和下载指定日期的会议录制文件</p>
+</div>
+
+<div class="meetings-section">
+    <div class="date-filter">
+        <div class="filter-form">
+            <div class="form-group inline">
+                <label for="date">选择日期:</label>
+                <input type="date" id="date" name="date" value="{{.CurrentDate}}"
+                       onchange="loadMeetingsData()">
+                <div id="loadingIndicator" style="display: none; margin-left: 10px;">
+                    <span>正在加载会议数据...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="meetingsContainer">
+        <!-- 会议数据将通过AJAX加载到这里 -->
+    </div>
+
+    <div id="loadingContainer" style="text-align: center; padding: 40px;">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p>正在加载会议数据，请稍候...</p>
+        </div>
+    </div>
+
+    <div id="errorContainer" style="display: none;">
+        <div class="alert alert-error">
+            <strong>错误:</strong> <span id="errorMessage"></span>
+        </div>
+    </div>
+
+    <!-- 原有的会议列表模板，现在通过JavaScript动态生成 -->
+    <div style="display: none;" id="meetingsTemplate">
+        {{if .Meetings}}
+    <div class="meetings-list">
+        <div class="list-header">
+            <h3>会议列表 ({{len .Meetings}} 个会议)</h3>
+            <div class="selection-controls">
+                <label class="checkbox-container">
+                    <input type="checkbox" id="selectAll" onchange="toggleSelectAll()">
+                    <span class="checkmark"></span>
+                    全选
+                </label>
+            </div>
+        </div>
+        <div class="meetings-grid">
+            {{range .Meetings}}
+            <div class="meeting-card" data-meeting-id="{{.MeetingNo}}">
+                <div class="meeting-header">
+                    <div class="meeting-title-section">
+                        <label class="checkbox-container">
+                            <input type="checkbox" class="meeting-checkbox" value="{{.MeetingNo}}" onchange="updateSelectAllState()">
+                            <span class="checkmark"></span>
+                        </label>
+                        <h4>{{.Topic}}</h4>
+                    </div>
+                    <span class="meeting-no">会议号: {{.MeetingNo}}</span>
+                </div>
+
+                <div class="meeting-info">
+                    <div class="info-item">
+                        <span class="label">会议ID:</span>
+                        <span class="value">{{.ID}}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">会议主题:</span>
+                        <span class="value">{{.Topic}}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">会议号:</span>
+                        <span class="value">{{.MeetingNo}}</span>
+                    </div>
+                </div>
+
+                <div class="meeting-actions">
+                    <button class="btn btn-success" onclick="downloadMeeting('{{.MeetingNo}}', '{{.Topic}}')">
+                        下载录制
+                    </button>
+                </div>
+            </div>
+            {{end}}
+        </div>
+    </div>
+    {{else if .Events}}
+    <div class="meetings-list">
+        <div class="list-header">
+            <h3>日历事件列表 ({{len .Events}} 个事件)</h3>
+            <div class="selection-controls">
+                <label class="checkbox-container">
+                    <input type="checkbox" id="selectAll" onchange="toggleSelectAll()">
+                    <span class="checkmark"></span>
+                    全选
+                </label>
+            </div>
+        </div>
+        <div class="meetings-grid">
+            {{range .Events}}
+            <div class="meeting-card" data-meeting-id="{{if .GetMeetingNo}}{{.GetMeetingNo}}{{else}}{{.EventID}}{{end}}">
+                <div class="meeting-header">
+                    <div class="meeting-title-section">
+                        <label class="checkbox-container">
+                            <input type="checkbox" class="meeting-checkbox" value="{{if .GetMeetingNo}}{{.GetMeetingNo}}{{else}}{{.EventID}}{{end}}" onchange="updateSelectAllState()">
+                            <span class="checkmark"></span>
+                        </label>
+                        <h4>{{.GetTitle}}</h4>
+                    </div>
+                    <span class="meeting-no">{{if .GetMeetingNo}}会议号: {{.GetMeetingNo}}{{else}}事件ID: {{.EventID}}{{end}}</span>
+                </div>
+
+                <div class="meeting-info">
+                    <div class="info-item">
+                        <span class="label">会议开始时间:</span>
+                        <span class="value">{{.StartTime.FormatTime}}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">会议结束时间:</span>
+                        <span class="value">{{.EndTime.FormatTime}}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">组织者:</span>
+                        <span class="value">{{.Organizer.DisplayName}}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">状态:</span>
+                        <span class="value">{{.Status}}</span>
+                    </div>
+                    {{if .Description}}
+                    <div class="info-item">
+                        <span class="label">描述:</span>
+                        <span class="value">{{.Description}}</span>
+                    </div>
+                    {{end}}
+                </div>
+
+                <div class="meeting-actions">
+                    {{if .GetMeetingNo}}
+                    <button class="btn btn-success" onclick="downloadMeeting('{{.GetMeetingNo}}', '{{.GetTitle}}')">
+                        下载录制
+                    </button>
+                    {{end}}
+
+                </div>
+            </div>
+            {{end}}
+        </div>
+    </div>
+    {{else}}
+    <div class="no-meetings">
+        <div class="empty-state">
+            <h3>暂无事件</h3>
+            <p>所选日期没有找到日历事件</p>
+            <div class="empty-actions">
+                <button class="btn btn-secondary" onclick="selectToday()">选择今天</button>
+                <button class="btn btn-outline" onclick="selectYesterday()">选择昨天</button>
+            </div>
+        </div>
+    </div>
+    {{end}}
+
+    <div class="batch-actions">
+        <h3>批量操作</h3>
+        <div class="batch-buttons">
+            <button class="btn btn-primary" onclick="downloadAll()">下载所有会议</button>
+            <button class="btn btn-secondary" onclick="downloadSelected()">下载选中会议</button>
+        </div>
+    </div>
+</div>
+
+<script>
+function downloadMeeting(meetingId, topic) {
+    if (confirm('确定要下载会议 "' + topic + '" 的录制文件吗？')) {
+        fetch('/download', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: 'meeting_id=' + encodeURIComponent(meetingId)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                alert('下载失败: ' + data.error);
+            } else {
+                alert('下载任务已创建，任务ID: ' + data.task_id);
+                window.location.href = '/tasks';
+            }
+        })
+        .catch(error => {
+            alert('请求失败: ' + error);
+        });
+    }
+}
+
+
+
+function selectToday() {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('date').value = today;
+    document.querySelector('.filter-form').submit();
+}
+
+function selectYesterday() {
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    document.getElementById('date').value = yesterday.toISOString().split('T')[0];
+    document.querySelector('.filter-form').submit();
+}
+
+// 显示加载提示并提交表单
+function showLoadingAndSubmit() {
+    const loadingIndicator = document.getElementById('loadingIndicator');
+    const dateInput = document.getElementById('date');
+
+    if (loadingIndicator) {
+        loadingIndicator.style.display = 'inline-block';
+    }
+
+    // 禁用日期输入防止重复提交
+    if (dateInput) {
+        dateInput.disabled = true;
+    }
+
+    // 提交表单
+    document.querySelector('.filter-form').submit();
+}
+
+// 加载会议数据和下载状态
+function loadMeetingsData() {
+    const dateInput = document.getElementById('date');
+    const selectedDate = dateInput.value;
+    
+    if (!selectedDate) {
+        return;
+    }
+    
+    // 显示加载状态
+    document.getElementById('loadingContainer').style.display = 'block';
+    document.getElementById('meetingsContainer').style.display = 'none';
+    document.getElementById('errorContainer').style.display = 'none';
+    
+    // 同时获取会议数据和下载状态
+    Promise.all([
+        fetch(`/api/meetings?date=${selectedDate}`).then(res => res.json()),
+        fetch(`/api/meetings/download_status?date=${selectedDate}`).then(res => res.json())
+    ])
+    .then(([meetingsData, statusData]) => {
+        // 隐藏加载状态
+        document.getElementById('loadingContainer').style.display = 'none';
+        
+        if (meetingsData.error) {
+            throw new Error(meetingsData.error);
+        }
+        
+        // 创建下载状态映射
+        const downloadStatusMap = new Map();
+        if (statusData.status) {
+            statusData.status.forEach(status => {
+                downloadStatusMap.set(status.meeting_no, status);
+            });
+        }
+        
+        // 渲染会议列表
+        renderMeetingsList(meetingsData, downloadStatusMap);
+        
+        document.getElementById('meetingsContainer').style.display = 'block';
+    })
+    .catch(error => {
+        document.getElementById('loadingContainer').style.display = 'none';
+        document.getElementById('errorContainer').style.display = 'block';
+        document.getElementById('errorMessage').textContent = error.message;
+    });
+}
+
+// 渲染会议列表
+function renderMeetingsList(meetingsData, downloadStatusMap) {
+    const container = document.getElementById('meetingsContainer');
+    
+    if (!meetingsData.events || meetingsData.events.length === 0) {
+        container.innerHTML = `
+            <div class="no-meetings">
+                <div class="empty-state">
+                    <h3>暂无事件</h3>
+                    <p>所选日期没有找到日历事件</p>
+                    <div class="empty-actions">
+                        <button class="btn btn-secondary" onclick="selectToday()">选择今天</button>
+                        <button class="btn btn-outline" onclick="selectYesterday()">选择昨天</button>
+                    </div>
+                </div>
+            </div>
+        `;
+        return;
+    }
+    
+    let html = `
+        <div class="meetings-list">
+            <div class="list-header">
+                <h3>会议列表 (${meetingsData.events.length} 个会议)</h3>
+                <div class="selection-controls">
+                    <label class="checkbox-container">
+                        <input type="checkbox" id="selectAll" onchange="toggleSelectAll()">
+                        <span class="checkmark"></span>
+                        全选
+                    </label>
+                </div>
+            </div>
+            <div class="meetings-grid">
+    `;
+    
+    meetingsData.events.forEach(event => {
+        const meetingNo = event.meeting_no || event.event_id;
+        const downloadStatus = downloadStatusMap.get(meetingNo);
+        const isDownloaded = downloadStatus && downloadStatus.is_downloaded;
+        
+        // 下载状态标记
+        const downloadBadge = isDownloaded ? 
+            '<span class="download-status downloaded">✅ 已下载</span>' : 
+            '<span class="download-status not-downloaded">⏳ 未下载</span>';
+        
+        // 文件信息
+        let filesInfo = '';
+        if (isDownloaded && downloadStatus.files && downloadStatus.files.length > 0) {
+            filesInfo = '<div class="downloaded-files">';
+            downloadStatus.files.forEach(file => {
+                const fileSize = (file.file_size / 1024 / 1024).toFixed(2);
+                filesInfo += `<div class="file-info">📁 ${file.file_name} (${fileSize}MB)</div>`;
+            });
+            filesInfo += '</div>';
+        }
+        
+        html += `
+            <div class="meeting-card ${isDownloaded ? 'downloaded' : ''}" data-meeting-id="${meetingNo}">
+                <div class="meeting-header">
+                    <div class="meeting-title-section">
+                        <label class="checkbox-container">
+                            <input type="checkbox" class="meeting-checkbox" value="${meetingNo}" onchange="updateSelectAllState()">
+                            <span class="checkmark"></span>
+                        </label>
+                        <h4>${event.title || event.summary}</h4>
+                        ${downloadBadge}
+                    </div>
+                    <span class="meeting-no">会议号: ${meetingNo}</span>
+                </div>
+                
+                <div class="meeting-info">
+                    <div class="info-item">
+                        <span class="label">开始时间:</span>
+                        <span class="value">${event.start_time}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">结束时间:</span>
+                        <span class="value">${event.end_time}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">组织者:</span>
+                        <span class="value">${event.organizer}</span>
+                    </div>
+                    ${filesInfo}
+                </div>
+                
+                <div class="meeting-actions">
+                    <button class="btn ${isDownloaded ? 'btn-outline' : 'btn-success'}" 
+                            onclick="downloadMeeting('${meetingNo}', '${event.title || event.summary}')">
+                        ${isDownloaded ? '重新下载' : '下载录制'}
+                    </button>
+                </div>
+            </div>
+        `;
+    });
+    
+    html += `
+            </div>
+        </div>
+        <div class="batch-actions">
+            <h3>批量操作</h3>
+            <div class="batch-buttons">
+                <button class="btn btn-primary" onclick="downloadAll()">下载所有会议</button>
+                <button class="btn btn-secondary" onclick="downloadSelected()">下载选中会议</button>
+            </div>
+        </div>
+    `;
+    
+    container.innerHTML = html;
+}
+
+// 页面加载时自动加载数据
+document.addEventListener('DOMContentLoaded', function() {
+    loadMeetingsData();
+});
+
+// 全选/取消全选功能
+function toggleSelectAll() {
+    const selectAllCheckbox = document.getElementById('selectAll');
+    const meetingCheckboxes = document.querySelectorAll('.meeting-checkbox');
+
+    meetingCheckboxes.forEach(checkbox => {
+        checkbox.checked = selectAllCheckbox.checked;
+    });
+}
+
+// 更新全选状态
+function updateSelectAllState() {
+    const selectAllCheckbox = document.getElementById('selectAll');
+    const meetingCheckboxes = document.querySelectorAll('.meeting-checkbox');
+    const checkedBoxes = document.querySelectorAll('.meeting-checkbox:checked');
+
+    if (checkedBoxes.length === 0) {
+        selectAllCheckbox.indeterminate = false;
+        selectAllCheckbox.checked = false;
+    } else if (checkedBoxes.length === meetingCheckboxes.length) {
+        selectAllCheckbox.indeterminate = false;
+        selectAllCheckbox.checked = true;
+    } else {
+        selectAllCheckbox.indeterminate = true;
+        selectAllCheckbox.checked = false;
+    }
+}
+
+// 获取选中的会议ID
+function getSelectedMeetingIds() {
+    const checkedBoxes = document.querySelectorAll('.meeting-checkbox:checked');
+    return Array.from(checkedBoxes).map(checkbox => checkbox.value);
+}
+
+function downloadAll() {
+    if (confirm('确定要下载所有会议的录制文件吗？')) {
+        showDownloadStatus('正在下载所有会议，请稍候...');
+        fetch('/api/meetings/download_all', {method: 'POST'})
+        .then(res => res.text())
+        .then(msg => {
+            showDownloadStatus(msg);
+            setTimeout(() => hideDownloadStatus(), 3000);
+        })
+        .catch(() => {
+            showDownloadStatus('下载失败');
+            setTimeout(() => hideDownloadStatus(), 3000);
+        });
+    }
+}
+
+function downloadSelected() {
+    const selectedIds = getSelectedMeetingIds();
+
+    if (selectedIds.length === 0) {
+        alert('请先选择要下载的会议');
+        return;
+    }
+
+    if (confirm(`确定要下载选中的 ${selectedIds.length} 个会议的录制文件吗？`)) {
+        showDownloadStatus(`正在下载选中的 ${selectedIds.length} 个会议，请稍候...`);
+
+        fetch('/api/meetings/download_selected', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                meeting_ids: selectedIds
+            })
+        })
+        .then(res => res.text())
+        .then(msg => {
+            showDownloadStatus(msg);
+            setTimeout(() => hideDownloadStatus(), 3000);
+        })
+        .catch(() => {
+            showDownloadStatus('下载失败');
+            setTimeout(() => hideDownloadStatus(), 3000);
+        });
+    }
+}
+
+// 显示下载状态
+function showDownloadStatus(message) {
+    let statusDiv = document.getElementById('downloadStatus');
+    if (!statusDiv) {
+        statusDiv = document.createElement('div');
+        statusDiv.id = 'downloadStatus';
+        statusDiv.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4CAF50;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            z-index: 1000;
+            max-width: 300px;
+        `;
+        document.body.appendChild(statusDiv);
+    }
+    statusDiv.textContent = message;
+    statusDiv.style.display = 'block';
+}
+
+// 隐藏下载状态
+function hideDownloadStatus() {
+    const statusDiv = document.getElementById('downloadStatus');
+    if (statusDiv) {
+        statusDiv.style.display = 'none';
+    }
+}
+
+// 加载会议数据
+function loadMeetingsData() {
+    const dateInput = document.getElementById('date');
+    const date = dateInput.value;
+
+    // 显示loading状态
+    document.getElementById('loadingContainer').style.display = 'block';
+    document.getElementById('meetingsContainer').style.display = 'none';
+    document.getElementById('errorContainer').style.display = 'none';
+
+    fetch(`/api/meetings/data?date=${date}`)
+        .then(response => response.json())
+        .then(data => {
+            document.getElementById('loadingContainer').style.display = 'none';
+
+            if (data.success) {
+                renderMeetingsData(data.meetings, data.events);
+            } else {
+                showError(data.error);
+            }
+        })
+        .catch(error => {
+            document.getElementById('loadingContainer').style.display = 'none';
+            showError('加载会议数据失败: ' + error.message);
+        });
+}
+
+// 渲染会议数据
+function renderMeetingsData(meetings, events) {
+    const container = document.getElementById('meetingsContainer');
+
+    if (meetings && meetings.length > 0) {
+        container.innerHTML = renderMeetingsList(meetings);
+    } else if (events && events.length > 0) {
+        container.innerHTML = renderEventsList(events);
+    } else {
+        container.innerHTML = '<div class="alert alert-info">当前日期没有找到会议或日历事件</div>';
+    }
+
+    container.style.display = 'block';
+}
+
+// 渲染会议列表
+function renderMeetingsList(meetings) {
+    let html = `
+        <div class="meetings-list">
+            <div class="list-header">
+                <h3>会议列表 (${meetings.length} 个会议)</h3>
+                <div class="selection-controls">
+                    <label class="checkbox-container">
+                        <input type="checkbox" id="selectAll" onchange="toggleSelectAll()">
+                        <span class="checkmark"></span>
+                        全选
+                    </label>
+                </div>
+            </div>
+            <div class="meetings-grid">
+    `;
+
+    meetings.forEach(meeting => {
+        html += `
+            <div class="meeting-card" data-meeting-id="${meeting.meeting_no}">
+                <div class="meeting-header">
+                    <div class="meeting-title-section">
+                        <label class="checkbox-container">
+                            <input type="checkbox" class="meeting-checkbox" value="${meeting.meeting_no}" onchange="updateSelectAllState()">
+                            <span class="checkmark"></span>
+                        </label>
+                        <h4>${meeting.topic}</h4>
+                        <span class="permission-status checking">检查权限中...</span>
+                    </div>
+                    <span class="meeting-no">会议号: ${meeting.meeting_no}</span>
+                </div>
+                <div class="meeting-info">
+                    <div class="info-item">
+                        <span class="label">会议ID:</span>
+                        <span class="value">${meeting.id}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">会议主题:</span>
+                        <span class="value">${meeting.topic}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">会议号:</span>
+                        <span class="value">${meeting.meeting_no}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">开始时间:</span>
+                        <span class="value">${formatMeetingTime(meeting.start_time)}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">结束时间:</span>
+                        <span class="value">${formatMeetingTime(meeting.end_time)}</span>
+                    </div>
+                </div>
+                <div class="meeting-actions">
+                    <button class="btn btn-success" onclick="downloadMeeting('${meeting.meeting_no}', '${meeting.topic}')">
+                        下载录制
+                    </button>
+                </div>
+            </div>
+        `;
+    });
+
+    html += `
+            </div>
+        </div>
+        <div class="batch-actions">
+            <h4>批量操作</h4>
+            <p>选择多个会议进行批量下载操作</p>
+            <div class="batch-buttons">
+                <button class="btn btn-success" onclick="downloadSelected()">下载选中</button>
+                <button class="btn btn-outline" onclick="downloadAll()">下载全部</button>
+            </div>
+        </div>
+    `;
+
+    // 异步检查每个会议的权限状态
+    setTimeout(() => {
+        meetings.forEach(meeting => {
+            checkMeetingPermission(meeting.meeting_no);
+        });
+    }, 100);
+
+    return html;
+}
+
+// 渲染事件列表
+function renderEventsList(events) {
+    // 类似的实现，这里简化处理
+    let html = `
+        <div class="meetings-list">
+            <div class="list-header">
+                <h3>日历事件列表 (${events.length} 个事件)</h3>
+            </div>
+            <div class="meetings-grid">
+    `;
+
+    events.forEach(event => {
+        const meetingNo = event.meeting_no || event.event_id;
+        html += `
+            <div class="meeting-card" data-meeting-id="${meetingNo}">
+                <div class="meeting-header">
+                    <div class="meeting-title-section">
+                        <h4>${event.summary || event.title}</h4>
+                    </div>
+                    <span class="meeting-no">${event.meeting_no ? '会议号: ' + event.meeting_no : '事件ID: ' + event.event_id}</span>
+                </div>
+                <div class="meeting-info">
+                    <div class="info-item">
+                        <span class="label">开始时间:</span>
+                        <span class="value">${formatEventTime(event.start_time)}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">结束时间:</span>
+                        <span class="value">${formatEventTime(event.end_time)}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">组织者:</span>
+                        <span class="value">${event.organizer ? event.organizer.display_name : '未知'}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">状态:</span>
+                        <span class="value">${event.status || '未知'}</span>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+
+    html += '</div></div>';
+    return html;
+}
+
+// 检查会议权限
+function checkMeetingPermission(meetingNo) {
+    const card = document.querySelector(`[data-meeting-id="${meetingNo}"]`);
+    if (!card) return;
+
+    const statusSpan = card.querySelector('.permission-status');
+    if (!statusSpan) return;
+
+    // 设置检查中状态
+    statusSpan.textContent = '检查中...';
+    statusSpan.className = 'permission-status checking';
+
+    fetch(`/api/meetings/permission/${meetingNo}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                switch (data.permission) {
+                    case 'has_permission':
+                        statusSpan.textContent = '有权限';
+                        statusSpan.className = 'permission-status has-permission';
+                        statusSpan.title = `媒体类型: ${data.media_type || '未知'}, 转录: ${data.can_download_transcript ? '可用' : '不可用'}`;
+                        break;
+                    case 'no_permission':
+                        statusSpan.textContent = '无权限';
+                        statusSpan.className = 'permission-status no-permission';
+                        statusSpan.title = data.message || '无权限下载';
+                        break;
+                    case 'no_recording':
+                        statusSpan.textContent = '无录制';
+                        statusSpan.className = 'permission-status no-permission';
+                        statusSpan.title = data.message || '会议无录制文件';
+                        break;
+                    case 'no_meeting':
+                        statusSpan.textContent = '无会议';
+                        statusSpan.className = 'permission-status no-permission';
+                        statusSpan.title = data.message || '未找到会议信息';
+                        break;
+                    case 'no_media':
+                        statusSpan.textContent = '无媒体';
+                        statusSpan.className = 'permission-status no-permission';
+                        statusSpan.title = data.message || '媒体文件不可用';
+                        break;
+                    case 'no_auth':
+                        statusSpan.textContent = '未授权';
+                        statusSpan.className = 'permission-status no-permission';
+                        statusSpan.title = data.message || '应用未配置或用户未授权';
+                        break;
+                    default:
+                        statusSpan.textContent = '未知';
+                        statusSpan.className = 'permission-status no-permission';
+                        statusSpan.title = '未知状态';
+                }
+            } else {
+                statusSpan.textContent = '检查失败';
+                statusSpan.className = 'permission-status no-permission';
+                statusSpan.title = data.error || '权限检查失败';
+            }
+        })
+        .catch(error => {
+            console.error('权限检查失败:', error);
+            statusSpan.textContent = '检查失败';
+            statusSpan.className = 'permission-status no-permission';
+            statusSpan.title = '网络错误或服务器错误';
+        });
+}
+
+// 显示错误信息
+function showError(message) {
+    document.getElementById('errorMessage').textContent = message;
+    document.getElementById('errorContainer').style.display = 'block';
+}
+
+// 格式化会议时间
+function formatMeetingTime(timeStr) {
+    if (!timeStr) return '未知';
+    
+    // 如果是ISO格式的时间字符串
+    try {
+        const date = new Date(timeStr);
+        if (isNaN(date.getTime())) {
+            return timeStr; // 如果无法解析，返回原始字符串
+        }
+        return date.toLocaleString('zh-CN', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+    } catch (e) {
+        return timeStr;
+    }
+}
+
+// 格式化事件时间（处理飞书时间格式）
+function formatEventTime(timeObj) {
+    if (!timeObj) return '未知';
+    
+    // 如果是字符串，直接处理
+    if (typeof timeObj === 'string') {
+        return formatMeetingTime(timeObj);
+    }
+    
+    // 如果是飞书时间对象格式 {timestamp: "1234567890", timezone: "Asia/Shanghai"}
+    if (timeObj.timestamp) {
+        try {
+            const timestamp = parseInt(timeObj.timestamp);
+            const date = new Date(timestamp * 1000); // 飞书时间戳是秒，需要转换为毫秒
+            return date.toLocaleString('zh-CN', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        } catch (e) {
+            return timeObj.timestamp;
+        }
+    }
+    
+    return '未知';
+}
+
+// 页面加载完成后自动加载数据
+document.addEventListener('DOMContentLoaded', function() {
+    loadMeetingsData();
+});
+</script>
+{{end}}
